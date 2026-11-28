@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F9FB">
+<title>Lexio</title>
+<style>
+:root{--bg:#F8F9FB;--sf:#fff;--ink:#1C1D2B;--mut:#6B6F80;--line:#E7E9F0;--ac:#5B5BD6;--acs:#EEEEFC;--ok:#2A9366;--oks:#E6F5EE;--bad:#D14B4B;--bads:#FCECEC;--sh:0 1px 2px rgba(28,29,43,.04),0 6px 20px rgba(28,29,43,.05)}
+*{box-sizing:border-box;margin:0}html{height:100%}
+body{min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.admin{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}input,textarea{-webkit-user-select:text;user-select:text}
+.hide{display:none!important}
+.card{max-width:720px;margin:0 auto;padding:24px 20px calc(96px + env(safe-area-inset-bottom))}.focus .card{padding-bottom:32px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.02em;line-height:1.2;margin-bottom:4px}p{color:var(--mut);margin:4px 0 16px}
+.mut{color:var(--mut);font-size:13px}.lang{font-size:13px;font-weight:600;color:var(--mut);margin:24px 0 10px}
+.panel,.grid3>div,.setb,.lst{background:var(--sf);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px}.panel{margin-bottom:12px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px}.streak{color:var(--ac);font-weight:600}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:6px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}.grid3>div{padding:14px}.grid3 b{display:block;font-size:22px;font-weight:650;letter-spacing:-.02em}.grid3 span{font-size:12px;color:var(--mut)}
+button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 20px;margin-top:12px;border:1px solid var(--ac);border-radius:12px;background:var(--ac);color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.5}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row button{flex:1 1 140px}.sm{min-height:40px!important;font-size:14px!important}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.chips button{width:auto;min-height:38px;margin:0;padding:0 14px;font-size:14px;font-weight:500;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line)}.chips button.on{background:var(--acs);color:var(--ac);border-color:var(--ac)}
+.setb{display:block;width:100%;margin:0 0 12px;text-align:left;color:var(--ink);font-weight:400;min-height:0}.setb b{font-weight:600}.setb span,.setb small{color:var(--mut);font-size:13px}.setb small{display:block;margin-top:8px}
+input[type=text],input[type=password],textarea{display:block;width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+textarea{resize:vertical}input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}label.lang{display:block}
+.pick{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px dashed #C9CCDB;border-radius:12px;background:#fff;font-weight:600;cursor:pointer;margin:12px 0}
+.err{color:var(--bad);min-height:22px;margin:4px 0 8px;font-size:14px}.sync{font-size:12px;color:var(--mut);margin-top:16px}
+.lst{max-height:55vh;overflow:auto;padding:4px 16px;margin-top:12px}.lst table{width:100%;border-collapse:collapse}.lst td,.lst th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}.lst th{position:sticky;top:0;background:#fff;font-size:12px;color:var(--mut)}.lst td:first-child{color:var(--mut);width:34px}.lst tr:last-child td{border-bottom:0}
+#quiz .lang{text-align:center;margin:20px 0 0}
+.q{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 20px;margin:10px 0 16px;font-size:26px;font-weight:600;letter-spacing:-.02em;word-break:break-word}
+.fb{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:500}.fb:empty{display:none}.fb.ok{background:var(--oks);color:var(--ok)}.fb.bad{background:var(--bads);color:var(--bad)}.fb small{font-weight:400}
+input.okin{background:var(--oks)!important;border-color:var(--ok)!important}input.badin{background:var(--bads)!important;border-color:var(--bad)!important}
+#opts{display:flex;flex-direction:column;gap:8px}#opts button{margin:0;justify-content:flex-start;text-align:left;font-weight:500}#opts button:disabled{opacity:1}#opts button.good{background:var(--oks);border-color:var(--ok);color:var(--ok)}#opts button.badb{background:var(--bads);border-color:var(--bad);color:var(--bad)}
+.week{display:flex;gap:6px;height:90px;align-items:flex-end;margin-top:8px}.week div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--mut)}.week i{display:block;width:100%;max-width:26px;background:var(--ac);border-radius:6px 6px 3px 3px;min-height:3px}.week span{margin-top:6px}
+.pv{max-height:45vh;overflow:auto;margin-top:8px}.pr{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-bottom:8px}.pr input{padding:10px;font-size:15px}.pr .x{margin:0;padding:0;min-height:44px}
+.urow .r span{font-size:12px;color:var(--mut)}.urow .row button{margin-top:10px}
+.mark{width:56px;height:56px;border-radius:16px;background:var(--ac);display:grid;place-items:center;margin:0 auto 16px}
+#login{max-width:420px;padding-top:14vh;text-align:center}#login .panel{text-align:left;margin-top:20px}#login input{margin-bottom:10px}#login p{margin-bottom:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5}
+nav a{flex:1;max-width:140px;text-align:center;padding:10px 6px;border-radius:12px;color:var(--mut);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none}nav a.on{color:var(--ac);background:var(--acs)}.focus nav{display:none}
+@media(min-width:760px){nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}.card{padding-top:88px}.focus .card{padding-top:40px}nav a{font-size:14px}}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<input type="file" id="bk" accept=".json,application/json" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<div class="card" id="login"><div class="mark"><svg viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l12 21 12-21"/></svg></div><h1>Lexio</h1>
+<p>Melde dich an oder erstelle ein Konto.</p>
+<div class="panel"><input type="text" id="lu" placeholder="Benutzername" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+<input type="password" id="lp" placeholder="Passwort" autocomplete="current-password">
+<div class="err" id="lerr"></div>
+<div class="row"><button id="bl" style="margin-top:0">Anmelden</button><button id="br" class="alt" style="margin-top:0">Konto erstellen</button></div></div>
+<button id="guest" class="alt" style="border-color:transparent;background:none;color:var(--mut);font-weight:500;font-size:14px">Ohne Konto fortfahren (nur dieses Gerät)</button>
+</div>
+<div class="card hide" id="home"></div>
+<div class="card hide" id="sets"></div>
+<div class="card hide" id="set"></div>
+<div class="card hide" id="admin"></div>
+<div class="card hide" id="quiz">
+<div class="bar"><i id="pb"></i></div>
+<div class="meta"><span id="done"></span><span id="left"></span></div>
+<div class="lang" id="lang"></div>
+<div class="q" id="q"></div>
+<input type="text" id="ans" placeholder="Deine Antwort…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div id="opts"></div>
+<div class="fb" id="fb"></div>
+<div class="row"><button id="go">Prüfen</button><button id="doch" class="alt hide">Doch richtig</button><button id="skip" class="alt">Überspringen</button><button id="qback" class="alt">Zurück</button></div>
+</div>
+<div class="card hide" id="end"><h1>Geschafft</h1><p id="sum"></p><button id="again">Zurück zum Set</button></div>
+<div class="card hide" id="list"><h1>Vokabelliste</h1><input type="text" id="srch" placeholder="Suchen…" autocomplete="off">
+<div class="lst"><table><thead><tr><th>#</th><th>Englisch</th><th>Deutsch</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="sync">Tippe auf eine Zeile zum Bearbeiten.</p><div class="row"><button onclick="addScr()">Hinzufügen</button><button class="alt" onclick="setScr()">Zurück</button></div></div>
+<div class="card hide" id="add"></div>
+<div class="card hide" id="edit"><h1>Vokabel bearbeiten</h1>
+<label class="lang">Englisch</label><input type="text" id="ee" autocomplete="off">
+<label class="lang">Deutsch</label><input type="text" id="ed" autocomplete="off">
+<label class="lang">Weitere richtige englische Antworten (mit ~ trennen)</label><input type="text" id="eex" autocomplete="off">
+<label class="lang">Weitere richtige deutsche Antworten (mit ~ trennen)</label><input type="text" id="edx" autocomplete="off">
+<div class="row"><button onclick="edSave()">Speichern</button><button class="alt" onclick="edDel()">Löschen</button></div><button class="alt" onclick="lst()">Abbrechen</button></div>
+<div class="card hide" id="stats"></div>
+<nav><a href="#" data-n="home">Home</a><a href="#" data-n="sets">Meine Sets</a><a href="#" data-n="stats">Statistiken</a><a href="#" data-n="admin" id="nadm" class="hide">Admin</a></nav>
+<div id="toast" role="status"></div>
+<script>
+// ====== HIER die Web-App-URL aus Google Apps Script einfügen (siehe sheets-code.txt) ======
+const API="https://script.google.com/macros/s/AKfycbwyBCZgv9TwPv3pRiR1cDLbh04mXFL2ynXVLDbuTmFiySGRvdBvaM1KwDi0k9CwfjO37A/exec";
+const $=id=>document.getElementById(id);
+const RAW=`it’s no use doing sth.|es hat keinen Zweck, etwas zu tun|!es hat keinen Zweck, etwas zu tun~es hat keinen Zweck|it’s no use doing
+(to) campaign (for/against)|sich einsetzen (für/gegen), kämpfen (für/gegen)
+(all) (a)round the world|rund um den Globus, überall auf der Welt||around the world
+(to) upload sth.|hochladen
+(to) create|(er)schaffen, erstellen
+network|Netz; Netzwerk; Wortnetz
+playground|Spielplatz
+mayor|Bürgermeister/in|Bürgermeister
+town hall|Rathaus
+activist|Aktivist/in|Aktivist
+(to) publicize sth.|etwas publik machen, auf etwas aufmerksam machen; Werbung machen für etwas
+badge|Anstecknadel, Button; Abzeichen
+shape|Form, Gestalt
+(to) belong|(hin)gehören
+award|Preis (Auszeichnung)
+transgender|Transgender
+gender|Geschlecht (als soziales Merkmal)
+(to) realize sth.|etwas erkennen, sich einer Sache bewusst werden
+period|Periode (Zeitraum; Monatsblutung)|Zeitraum
+(to) be able to afford sth.|sich etwas leisten können
+petition|Antrag, Petition (Unterschriftensammlung)
+... as well as ...|sowohl ... als auch ...
+model|(Foto-)Modell; Muster(beispiel); Vorbild
+secondary school|weiterführende Schule
+battery|Batterie; Akku
+generator|Generator
+(to) generate|erzeugen, generieren
+(radio/TV) station|(Radio-/TV-)Sender
+institute|Institut
+(to) go viral|sich (im Internet) rasend schnell verbreiten (viral = wie ein Virus)
+(to) experiment (on/with)|experimentieren (an/mit)
+invention|Erfindung
+demonstration|Demonstration; Vorführung
+according to ...|laut ...; ... zufolge
+digital|digital
+activism|Aktivismus
+they used to go ...|sie sind (früher) immer ... gegangen/gefahren|sie sind immer gegangen~sie sind früher immer gegangen~sie sind immer gefahren~sie sind früher immer gefahren
+(to) airbrush|(Foto) retuschieren, nachbessern
+policy|Politik, Richtlinie(n), Bestimmung(en)
+effective|effektiv, wirksam
+suspicious (of)|verdächtig; misstrauisch (gegenüber)
+physical|körperlich, physisch
+(to) seem (to be/do)|erscheinen; (zu sein / zu tun) scheinen
+pandemic|Seuche, Pandemie
+(to) mug sb.|jn. überfallen
+argument|Streit; Argument
+point|Argument, Standpunkt
+(to) argue|streiten; sich streiten; argumentieren; behaupten
+besides|außerdem
+(to) consider|berücksichtigen; nachdenken über; (sich) überlegen; in Erwägung ziehen / in Betracht ziehen, erwägen|in Erwägung ziehen~in Betracht ziehen
+last but not least|nicht zuletzt
+opposite|gegenteilig; gegensätzlich, entgegengesetzt
+(to) rubbish (infml)|verreißen
+agenda|Tagesordnung
+(to) succeed|Erfolg haben
+(to) carry out|durchführen
+(to) occupy|einnehmen; besetzen; bewohnen
+oil rig|Ölbohrinsel
+massive|massiv
+conference|Konferenz
+tear|Träne
+strike|Streik
+The poster read: ....|Auf dem Poster stand: ....
+(to) hit, hit, hit|heimsuchen; erreichen||to hit~hit
+It had 20,000 shares.|Es wurde 20000 Mal geteilt. (in sozialen Netzwerken)
+election|Wahl (Abstimmung)
+truth|Wahrheit
+(to) claim|angeben, behaupten
+evidence|Nachweis(e), Beweis(e)
+(to) put up with sb./sth.|jn./etwas ertragen, tolerieren; sich abfinden mit etwas
+She won’t put up with ...|Sie will/wird sich nicht mit ... abfinden. / Sie erträgt ... nicht.|Sie will sich nicht mit ... abfinden~Sie wird sich nicht mit ... abfinden~Sie erträgt ... nicht
+no longer|nicht mehr
+(to) leave sth. to/with sb.|jm. etwas überlassen
+fact|Tatsache; Information
+doubt|Zweifel
+childhood|Kindheit
+(to) take advantage of sth.|sich etwas zunutze machen, etwas (aus)nutzen|etwas ausnutzen~etwas nutzen
+virus|Virus
+catastrophe|Katastrophe
+extraordinary|außergewöhnlich
+exactly|genau, exakt
+golden|golden, aus Gold
+(to) found|gründen
+(to) grow, grew, grown|anbauen, anpflanzen; wachsen; werden||to grow~grow
+headline|Überschrift
+drive-through (auch: drive-thru) (AE)|Drive-in(-Restaurant)||drive-thru
+cousin|Cousin, Cousine
+pelican|Pelikan
+Pacific (Ocean)|pazifisch; Pazifik||Pacific
+steam|Dampf
+(to) be afraid (of)|Angst haben (vor), sich fürchten (vor)
+rocky|felsig, steinig
+distant|(weit) entfernt, fern, entlegen
+doorbell|Türklingel, Türglocke
+item|Artikel, Gegenstand, Punkt (auf einer Liste)
+Member of Parliament (MP)|Parlamentsmitglied, Parlamentsabgeordnete/r||MP
+context|Zusammenhang
+standstill|Stillstand
+tram|Straßenbahn
+halt|Stillstand; Stehen
+line|Gleise; (Eisenbahn-)Strecke
+(to) conclude that ...|zu dem Schluss kommen, dass ...|!zu dem Schluss kommen, dass ...~zu dem Schluss kommen
+(to) tackle|(Problem) angehen, in Angriff nehmen; bewältigen
+radical|radikal
+global warming|Erderwärmung
+(to) chant|singen (Sprechgesänge)
+worth|wert
+whose|wessen?; dessen, deren (Relativpronomen)
+(to) breathe (in/out)|(ein-/aus-)atmen
+(to) solve|lösen (Rätsel, Problem), lüften (Geheimnis)
+in favour of sb./sth.|zugunsten von jm./etwas, für jn./etwas
+tone|Ton
+informative|informativ
+balanced|ausgeglichen, ausgewogen
+clerk|Angestellte/r|Angestellte
+(to) accept|akzeptieren, annehmen
+current account|Girokonto
+ATM (automated teller machine) (AE)|Geldautomat||automated teller machine
+rate|Rate, Quote, Anteil; Tarif, Preis
+prepaid travel card|Prepaid-Kreditkarte (zum Verreisen)
+(to) withdraw, withdrew, withdrawn|(Geld) abheben||to withdraw~withdraw
+complicated|kompliziert`;
+const norm=s=>s.toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u").replace(/[’'`´]/g,"").replace(/[….,;:!?()\/\-]/g," ").replace(/\s+/g," ").trim();
+const sq=s=>norm(s).replace(/ /g,"");
+const V=(t,x,isDe)=>{let ex=(x||"").split("~").filter(Boolean),excl=false;if(ex[0]&&ex[0][0]==="!"){excl=true;ex[0]=ex[0].slice(1)}
+  const set=[t,...ex];
+  if(!excl){const n=Math.min((t.match(/\([^)]*\)/g)||[]).length,6);
+    for(let m=0;m<(1<<n);m++){let i=0;const u=t.replace(/\([^)]*\)/g,q=>{const k=i++,inner=q.slice(1,-1);return k<n&&((m>>k)&1)&&!/[;,]/.test(inner)?inner:" "});
+      set.push(u);if(isDe)u.split(/[;,]/).forEach(p=>set.push(p));else set.push(u.replace(/\b(sth|sb)\./g,""))}}
+  return set.map(y=>sq(strip(y))).filter(Boolean)};
+const strip=s=>norm(s).replace(/^to /,"");
+
+const PAIRS=RAW.split("\n").map(l=>{const a=l.split("|");return{en:a[0],de:a[1],dx:a[2]||"",ex:a[3]||""}});
+const SC=['login','home','sets','set','quiz','end','list','add','edit','stats','admin'],NV={home:'home',sets:'sets',set:'sets',list:'sets',add:'sets',edit:'sets',stats:'stats',admin:'admin'};
+const show=id=>{SC.forEach(x=>$(x).classList.toggle('hide',x!==id));document.body.classList.toggle('focus',id==='login'||id==='quiz'||id==='end');document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===NV[id]));$('nadm').classList.toggle('hide',!admin);scrollTo(0,0)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=()=>new Date().toLocaleDateString('sv'),sf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),uid=()=>Math.random().toString(36).slice(2,9);
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
+let U=null,T=null,D=null,admin=false,cs=null,sel={dir:'de',kind:'type'},Q=[],total=0,solved=0,tries=0,waiting=false,timer=0,PV=[],tab='man',sy,ei=-1;
+const parts=()=>{const o=[];for(let i=0;i*25<PAIRS.length;i++)o.push({id:'u1p'+(i+1),name:'Unit 1 · Wörter '+(i*25+1)+'–'+Math.min(i*25+25,PAIRS.length),pairs:PAIRS.slice(i*25,i*25+25).map(p=>({...p})),used:0});return o};
+const fresh=()=>({sets:[{id:'u1',name:'Unit 1 · Komplett (1–'+PAIRS.length+')',pairs:PAIRS.map(p=>({...p})),used:0},...parts()],log:{},goal:20,ts:0,seed:3});
+const mkP=(en,de)=>({en,de,dx:'',ex:'',ok:0,bad:0,st:0,lw:false});
+/* Statistik */
+const allP=()=>D.sets.flatMap(s=>s.pairs),stt=p=>!((p.ok||0)+(p.bad||0))?'new':p.lw?'hard':(p.st||0)>=3?'learned':'learning',pct=(n,d)=>d?Math.round(n/d*100):0;
+const prog=s=>pct(s.pairs.filter(p=>stt(p)==='learned').length,s.pairs.length);
+const tot=()=>{const a=allP(),o=a.reduce((x,p)=>x+(p.ok||0),0),b=a.reduce((x,p)=>x+(p.bad||0),0);return{o,n:o+b,l:a.filter(p=>stt(p)==='learned').length,w:a.length}};
+const streak=()=>{let n=0,d=new Date();if(!D.log[day()])d.setDate(d.getDate()-1);while(D.log[d.toLocaleDateString('sv')]>0){n++;d.setDate(d.getDate()-1)}return n};
+const barH=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+/* Speicher + Google Sheets */
+const LK=()=>'vq_'+(U||'gast'),setSync=t=>{const e=$('sync');if(e)e.textContent=t};
+function persist(){D.ts=Date.now();try{localStorage.setItem(LK(),JSON.stringify(D))}catch(e){}if(T){setSync('Wird gesendet …');clearTimeout(sy);sy=setTimeout(push,1500)}}
+async function api(o){if(!API)throw 0;return(await fetch(API,{method:'POST',body:JSON.stringify(o)})).json()}
+async function push(){try{const t=tot(),r=await api({a:'save',u:U,t:T,d:JSON.stringify(D),ts:D.ts,s:{n:t.n,ok:t.o,streak:streak(),learned:t.l}});setSync(r.ok?'In Google Sheets gespeichert':'Fehler: '+r.e)}catch(e){setSync('Offline – wird später gesendet')}}
+addEventListener('online',()=>{if(T&&D)push()});
+async function loadData(){let l=null;try{l=JSON.parse(localStorage.getItem(LK()))}catch(e){}
+ if(T)try{const r=await api({a:'load',u:U,t:T});if(r.auth)return false;if(r.ok){admin=!!r.admin;if(r.d){const s=JSON.parse(r.d);if(!l||(s.ts||0)>=(l.ts||0))l=s}}}catch(e){}
+ D=l&&l.sets?l:fresh();D.log=D.log||{};D.goal=D.goal||20;if((D.seed||0)<3){parts().forEach(p=>{const s=D.sets.find(x=>x.id===p.id);if(!s)D.sets.push(p);else if(/^Unit 1 · Teil \d$/.test(s.name))s.name=p.name});const u=D.sets.find(x=>x.id==='u1');if(u&&/^Unit 1( · Alle)?$/.test(u.name))u.name='Unit 1 · Komplett (1–'+PAIRS.length+')';D.seed=3;persist()}return true}
+const lerr=t=>{$('lerr').textContent=t};
+async function auth(a){const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return lerr('Bitte Benutzername und Passwort eingeben.');lerr('Einen Moment …');
+ try{const r=await api({a,u,p});if(!r.ok)return lerr(r.e||'Fehler');U=u;T=r.t;admin=!!r.admin;localStorage.setItem('vq_sess',JSON.stringify({u,t:T,ad:admin}));await loadData();lerr('');enter()}
+ catch(e){lerr(API?'Keine Verbindung zum Server.':'Die Sheets-Adresse (API) fehlt im Code. Du kannst ohne Konto starten.')}}
+function enter(){document.body.classList.toggle('admin',admin);if(T)push();home()}
+function logout(){localStorage.removeItem('vq_sess');U=null;T=null;D=null;admin=false;document.body.classList.remove('admin');$('lp').value='';lerr('');show('login')}
+/* Kopierschutz (Admin ausgenommen) */
+const blk=e=>{if(!admin&&!(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)))e.preventDefault()};['copy','cut','contextmenu','dragstart','selectstart'].forEach(t=>document.addEventListener(t,blk));
+/* Start / Sets */
+const setB=s=>`<button class="setb" onclick="openSet('${s.id}')"><div class="r"><b>${esc(s.name)}</b><span>${s.pairs.length} Wörter</span></div>${barH(prog(s))}<small>${prog(s)}% gelernt</small></button>`;
+function home(){const t=tot(),g=Math.min(D.log[day()]||0,D.goal),h=new Date().getHours(),L=D.sets.filter(s=>s.used).sort((a,b)=>b.used-a.used).slice(0,3);
+$('home').innerHTML=`<h1>${h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}${U?', '+esc(U):''}</h1><p>${t.w?t.w+' Vokabeln in '+D.sets.length+' Sets':'Lege dein erstes Set an.'}</p>
+<div class="panel" style="margin-bottom:0"><div class="r"><div><b>Tagesziel</b><div class="mut">${g} von ${D.goal} Antworten heute</div></div><div class="streak">${streak()} Tage</div></div>${barH(pct(g,D.goal))}</div>
+<div class="grid3"><div><b>${t.w}</b><span>Vokabeln</span></div><div><b>${pct(t.l,t.w)}%</b><span>Gelernt</span></div><div><b>${t.n?pct(t.o,t.n)+'%':'–'}</b><span>Trefferquote</span></div></div>
+<button onclick="newSet()" style="margin-top:0">Neues Vokabelset erstellen</button>
+<div class="lang">${L.length?'Zuletzt verwendet':'Meine Sets'}</div>${(L.length?L:D.sets).map(setB).join('')}<div class="sync" id="sync">${T?'':'Gastmodus: nur auf diesem Gerät gespeichert'}</div>`;show('home')}
+function setsScr(){$('sets').innerHTML=`<h1>Meine Sets</h1><p>${D.sets.length} Sets</p><button onclick="newSet()" style="margin-top:0">Neues Vokabelset erstellen</button><div class="lang">Alle Sets</div>${D.sets.map(setB).join('')}<div class="lang">Konto</div><button class="alt" onclick="logout()" style="margin-top:0">${T?'Abmelden':'Zur Anmeldung'}</button>`;show('sets')}
+async function adm(){$('admin').innerHTML='<h1>Admin</h1><p>Wird geladen …</p>';show('admin');
+try{const r=await api({a:'admin',u:U,t:T});if(!r.ok)throw new Error(r.e);
+$('admin').innerHTML=`<h1>Admin</h1><p>${r.users.length} Konten</p>${r.users.map(x=>`<div class="panel urow"><div class="r"><b>${esc(x.u)}</b><span>${esc(x.t||'–')}</span></div><div class="mut">${x.n} Antworten · ${x.r}% Treffer · ${x.s} Tage Serie · ${x.l} gelernt</div><div class="row"><button class="alt sm" data-u="${esc(x.u)}" data-a="setpw">Passwort setzen</button><button class="alt sm" data-u="${esc(x.u)}" data-a="deluser">Konto löschen</button></div></div>`).join('')}`}
+catch(e){$('admin').innerHTML='<h1>Admin</h1><p>'+esc(e.message||'Keine Verbindung zum Server.')+'</p>'}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const u=b.dataset.u;let p;
+ if(b.dataset.a==='setpw'){p=prompt('Neues Passwort für '+u+' (mind. 4 Zeichen)');if(!p)return}else if(!confirm('Konto „'+u+'“ samt Daten löschen?'))return;
+ try{const r=await api({a:b.dataset.a,u:U,t:T,x:u,p});if(!r.ok)return toast(r.e);toast('Erledigt');adm()}catch(x){toast('Keine Verbindung zum Server.')}});
+function newSet(){const n=(prompt('Name des neuen Sets (z. B. Unit 2)')||'').trim();if(!n)return;const s={id:uid(),name:n.slice(0,40),pairs:[],used:0};D.sets.push(s);persist();openSet(s.id)}
+function openSet(id){cs=D.sets.find(s=>s.id===id);if(!cs)return home();setScr()}
+const chip=(k,v,l)=>`<button class="${sel[k]===v?'on':''}" onclick="sel.${k}='${v}';setScr()">${l}</button>`;
+function setScr(){const h=cs.pairs.filter(p=>p.lw).length;$('set').innerHTML=`<h1>${esc(cs.name)}</h1><p>${cs.pairs.length} Vokabeln · ${prog(cs)}% gelernt · ${h} schwierig</p>${barH(prog(cs))}
+<div class="lang" style="margin-top:14px">Richtung</div><div class="chips">${chip('dir','de','Deutsch → Englisch')}${chip('dir','en','Englisch → Deutsch')}${chip('dir','mix','Gemischt')}${chip('dir','all','Beide Richtungen')}</div>
+<div class="lang">Lernart</div><div class="chips">${chip('kind','type','Tippen')}${chip('kind','mc','Multiple Choice')}${chip('kind','card','Karteikarten')}</div>
+<div class="row"><button onclick="start(0)">Starten</button><button class="alt" onclick="start(1)">Fehlertraining (${h})</button></div>
+<div class="row"><button class="alt" onclick="lst()">Vokabelliste</button><button class="alt" onclick="addScr()">Hinzufügen</button></div>
+<div class="row"><button class="alt" onclick="ren()">Umbenennen</button><button class="alt" onclick="delSet()">Löschen</button></div><button class="alt" onclick="setsScr()">Zurück</button>`;show('set')}
+function ren(){const n=(prompt('Neuer Name',cs.name)||'').trim();if(n){cs.name=n.slice(0,40);persist();setScr()}}
+function delSet(){if(confirm('Set „'+cs.name+'“ mit allen Vokabeln löschen?')){D.sets=D.sets.filter(s=>s!==cs);persist();setsScr()}}
+/* Abfrage */
+function start(err){if(!cs.pairs.length)return toast('Füge zuerst Vokabeln hinzu.');if(sel.kind==='mc'&&cs.pairs.length<4)return toast('Multiple Choice braucht mindestens 4 Vokabeln.');
+ const ps=cs.pairs.filter(p=>!err||p.lw);if(!ps.length)return toast('Keine schwierigen Wörter. Stark!');clearTimeout(timer);
+ const mk=(p,d)=>d==='de'?{p,d,q:p.de,a:p.en,acc:V(p.en,p.ex,false),l:'Deutsch → Englisch'}:{p,d,q:p.en,a:p.de,acc:V(p.de,p.dx,true),l:'Englisch → Deutsch'};
+ Q=sel.dir==='all'?ps.flatMap(p=>[mk(p,'de'),mk(p,'en')]):ps.map(p=>mk(p,sel.dir==='mix'?(Math.random()<.5?'de':'en'):sel.dir));
+ Q=sf(Q);total=Q.length;solved=0;tries=0;cs.used=Date.now();show('quiz');next()}
+function next(){clearTimeout(timer);if(!Q.length)return end();const c=Q[0],t=sel.kind;waiting=false;$('doch').classList.add('hide');
+ $('lang').textContent=c.l;$('q').textContent=c.q;$('ans').value='';$('ans').disabled=false;$('ans').className='';$('quiz').classList.remove('fok','fbad');$('fb').textContent='';$('fb').className='fb';
+ $('ans').classList.toggle('hide',t!=='type');$('skip').classList.toggle('hide',t!=='type');$('go').classList.toggle('hide',t==='mc');$('go').textContent=t==='card'?'Aufdecken':'Prüfen';$('opts').textContent='';
+ $('done').textContent='Richtig: '+solved+' / '+total;$('left').textContent='Offen: '+Q.length;$('pb').style.width=(solved/total*100)+'%';
+ if(t==='mc'){const pool=[...new Set(cs.pairs.map(p=>c.d==='de'?p.en:p.de).filter(x=>x!==c.a))];sf([c.a,...sf(pool).slice(0,3)]).forEach(o=>{const b=document.createElement('button');b.className='alt';b.textContent=o;b.onclick=()=>{if(!waiting)res(c,o===c.a,b)};$('opts').appendChild(b)})}
+ if(t==='type')$('ans').focus()}
+const fbA=(c,pre)=>{$('fb').className='fb';$('fb').innerHTML=pre+'Richtig wäre: <b></b><br><small>Kommt später nochmal.</small>';$('fb').querySelector('b').textContent=c.a};
+function rec(c,ok){const p=c.p;if(ok){p.ok=(p.ok||0)+1;p.st=(p.st||0)+1;p.lw=false}else{p.bad=(p.bad||0)+1;p.st=0;p.lw=true}tries++;const k=day(),n=D.log[k]=(D.log[k]||0)+1;if(n===D.goal)toast('Tagesziel erreicht. Stark!');persist()}
+function res(c,ok,b){rec(c,ok);waiting=true;$('ans').disabled=true;[...$('opts').children].forEach(x=>{x.disabled=true;if(x.textContent===c.a)x.classList.add('good');else if(x===b)x.classList.add('badb')});
+ if(ok){Q.shift();solved++;$('fb').className='fb ok';$('fb').textContent='Richtig';$('ans').className='okin';$('quiz').classList.add('fok');$('pb').style.width=(solved/total*100)+'%';timer=setTimeout(next,900)}
+ else{Q.push(Q.shift());fbA(c,'Falsch. ');$('fb').className='fb bad';$('ans').className='badin';$('quiz').classList.add('fbad');$('go').textContent='Weiter';$('go').classList.remove('hide');$('go').focus();$('skip').classList.add('hide');if(sel.kind==='type')$('doch').classList.remove('hide')}}
+function check(){if(waiting){Q.length&&next();return}const c=Q[0],t=sel.kind;if(t==='mc')return;
+ if(t==='card'){if($('opts').children.length)return;fbA(c,'');$('fb').innerHTML='<b></b>';$('fb').querySelector('b').textContent=c.a;$('go').classList.add('hide');
+  [['Nochmal','alt',0],['Gewusst','',1]].forEach(([l,k,v])=>{const b=document.createElement('button');b.textContent=l;b.className=k;b.onclick=()=>{rec(c,!!v);if(v){Q.shift();solved++}else Q.push(Q.shift());next()};$('opts').appendChild(b)});return}
+ const v=$('ans').value;if(!v.trim())return;res(c,c.acc.includes(sq(strip(v))))}
+function end(){persist();$('sum').textContent='Alle '+total+' Aufgaben richtig! Versuche insgesamt: '+tries+' ('+pct(total,tries)+'% Trefferquote).';show('end')}
+/* Liste / Bearbeiten */
+function lst(){$('srch').value='';fill();show('list')}
+function fill(){const t=norm($('srch').value),tb=$('tb');tb.textContent='';cs.pairs.forEach((p,i)=>{if(t&&!norm(p.en).includes(t)&&!norm(p.de).includes(t))return;const tr=document.createElement('tr');tr.style.cursor='pointer';[i+1,p.en,p.de].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tr.onclick=()=>edW(i);tb.appendChild(tr)})}
+function edW(i){ei=i;const p=cs.pairs[i];$('ee').value=p.en;$('ed').value=p.de;$('eex').value=p.ex||'';$('edx').value=p.dx||'';show('edit')}
+function edSave(){const e=$('ee').value.trim(),d=$('ed').value.trim();if(!e||!d)return toast('Englisch und Deutsch ausfüllen.');Object.assign(cs.pairs[ei],{en:e,de:d,ex:$('eex').value.trim(),dx:$('edx').value.trim()});persist();lst()}
+function edDel(){if(!confirm('Vokabel löschen?'))return;cs.pairs.splice(ei,1);persist();lst()}
+/* Hinzufügen: einzeln, Liste, Foto/CSV/TXT */
+function addScr(){tab='man';PV=[];renderAdd();show('add')}
+function renderAdd(){const t=(k,l)=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';PV=[];renderAdd()">${l}</button>`;let b;
+ if(tab==='prev')b=`<div class="pv">${PV.map((r,i)=>`<div class="pr"><input type="text" value="${esc(r.en)}" oninput="PV[${i}].en=this.value"><input type="text" value="${esc(r.de)}" oninput="PV[${i}].de=this.value"><button class="alt x" onclick="PV.splice(${i},1);renderAdd()">×</button></div>`).join('')}</div><p>${PV.length} erkannt. Bitte prüfen und korrigieren.</p><div class="row"><button onclick="savePV()">Speichern</button><button class="alt" onclick="PV=[];tab='man';renderAdd()">Verwerfen</button></div>`;
+ else if(tab==='list')b=`<textarea id="lt" rows="8" placeholder="house - Haus&#10;dog - Hund"></textarea><p>Eine Vokabel pro Zeile: Englisch - Deutsch</p><button onclick="fromList()">Vorschau</button>`;
+ else if(tab==='file')b=`<label class="pick" for="vf">Foto, Scan, CSV oder TXT wählen</label><input type="file" id="vf" accept="image/*,.csv,.txt" style="position:absolute;left:-9999px;opacity:0" onchange="ocr(this.files[0])"><p id="ocrs">Bilder werden per Texterkennung gelesen (beim ersten Mal mit Internet).</p>`;
+ else b=`<input type="text" id="men" placeholder="Englisch" autocomplete="off"><div style="height:8px"></div><input type="text" id="mde" placeholder="Deutsch" autocomplete="off"><button onclick="addOne()">Hinzufügen</button>`;
+ $('add').innerHTML=`<h1>Vokabeln hinzufügen</h1>${tab==='prev'?'':`<div class="chips">${t('man','Einzeln')}${t('list','Liste')}${t('file','Foto / Datei')}</div>`}${b}<button class="alt" onclick="setScr()">Zurück</button>`}
+function addOne(){const e=$('men').value.trim(),d=$('mde').value.trim();if(!e||!d)return toast('Englisch und Deutsch ausfüllen.');cs.pairs.push(mkP(e,d));persist();toast('Hinzugefügt · '+cs.pairs.length+' Vokabeln');$('men').value='';$('mde').value='';$('men').focus()}
+function parse(t,csv){const o=[];t.split(/\r?\n/).forEach(l=>{l=l.replace(/^\s*(\d+[.)]|[•*-])\s+/,'').trim();if(!l)return;let p=l.split(/\t|;|\s[-–—=:|]\s|\s{3,}/);if(p.length<2&&csv)p=l.split(',');if(p.length<2)return;const q=x=>x.trim().replace(/^"|"$/g,'');o.push({en:q(p[0]),de:q(p.slice(1).join(' - '))})});return o.filter(r=>r.en&&r.de)}
+function fromList(){const r=parse($('lt').value);if(!r.length)return toast('Keine Paare erkannt. Nutze „Englisch - Deutsch“ pro Zeile.');PV=r;tab='prev';renderAdd()}
+function savePV(){const r=PV.filter(x=>x.en.trim()&&x.de.trim());if(!r.length)return toast('Keine gültigen Vokabeln.');r.forEach(x=>cs.pairs.push(mkP(x.en.trim(),x.de.trim())));persist();toast(r.length+' Vokabeln gespeichert');PV=[];setScr()}
+const loadJs=u=>new Promise((res,rej)=>{if(window.Tesseract)return res();const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('offline'));document.head.appendChild(e)});
+async function ocr(f){if(!f)return;const p=$('ocrs');try{let t;if(f.type.startsWith('image/')){p.textContent='Texterkennung wird geladen …';await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');const w=await Tesseract.createWorker('eng+deu',1,{logger:m=>{if(m.status)p.textContent='Wird erkannt … '+Math.round((m.progress||0)*100)+'%'}});t=(await w.recognize(f)).data.text;await w.terminate()}else t=await f.text();
+ const r=parse(t,true);if(!r.length){p.textContent='Keine Vokabelpaare erkannt. Wort und Übersetzung müssen durch „-“ oder „;“ getrennt sein.';return}PV=r;tab='prev';renderAdd()}
+ catch(e){p.textContent=e.message==='offline'?'Die Texterkennung braucht beim ersten Mal Internet.':'Die Datei konnte nicht gelesen werden.'}}
+/* Statistiken + Backup */
+function stats(){const t=tot(),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('sv'),d.toLocaleDateString('de',{weekday:'short'})]}),mx=Math.max(D.goal,...days.map(d=>D.log[d[0]]||0));
+$('stats').innerHTML=`<h1>Statistiken</h1><div class="grid3"><div><b>${t.n?pct(t.o,t.n)+'%':'–'}</b><span>Trefferquote</span></div><div><b>${streak()}</b><span>Tage in Folge</span></div><div><b>${t.l}/${t.w}</b><span>gelernt</span></div></div>
+<div class="lang" style="margin-top:16px">Letzte 7 Tage</div><div class="week">${days.map(d=>`<div><i style="height:${pct(D.log[d[0]]||0,mx)}%"></i><span>${d[1]}</span></div>`).join('')}</div>
+<div class="lang" style="margin-top:14px">Tagesziel (Antworten)</div><div class="chips">${[10,20,30,50].map(g=>`<button class="${D.goal===g?'on':''}" onclick="D.goal=${g};persist();stats()">${g}</button>`).join('')}</div>
+<div class="lang">Sets</div><div class="lst"><table>${D.sets.map(s=>`<tr><td style="width:auto;opacity:1">${esc(s.name)}</td><td>${prog(s)}% gelernt</td><td>${s.pairs.filter(p=>p.lw).length} schwierig</td></tr>`).join('')}</table></div>
+<div class="row"><button class="alt" onclick="expo()">Backup exportieren</button><button class="alt" onclick="$('bk').click()">Backup importieren</button></div><div class="sync" id="sync"></div>`;show('stats')}
+function expo(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sets:D.sets})],{type:'application/json'}));a.download='lexio-backup.json';a.click()}
+$('bk').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!Array.isArray(j.sets))throw 0;j.sets.forEach(s=>D.sets.push({id:uid(),name:String(s.name||'Import').slice(0,40),used:0,pairs:(s.pairs||[]).filter(p=>p&&p.en&&p.de).map(p=>({en:String(p.en),de:String(p.de),dx:p.dx||'',ex:p.ex||'',ok:+p.ok||0,bad:+p.bad||0,st:+p.st||0,lw:!!p.lw}))}));persist();toast('Backup importiert');stats()}catch(x){toast('Ungültige Backup-Datei')}e.target.value=''})};
+/* Verdrahtung */
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();const n=a.dataset.n;if(!D)return;n==='home'?home():n==='sets'?setsScr():n==='stats'?stats():adm()});
+$('bl').onclick=()=>auth('login');$('br').onclick=()=>auth('reg');$('lp').onkeydown=e=>{if(e.key==='Enter')auth('login')};
+$('guest').onclick=async()=>{U=null;T=null;await loadData();enter()};
+$('go').onclick=check;$('doch').onclick=()=>{const c=Q[Q.length-1];if(!waiting||!c)return;Q.pop();const p=c.p;p.bad=Math.max(0,(p.bad||0)-1);p.ok=(p.ok||0)+1;p.st=(p.st||0)+1;p.lw=false;solved++;toast('Als richtig gewertet');persist();next()};$('qback').onclick=()=>{clearTimeout(timer);setScr()};$('again').onclick=setScr;$('srch').oninput=fill;
+$('skip').onclick=()=>{if(waiting||!Q.length)return;const c=Q[0];Q.push(Q.shift());fbA(c,'Übersprungen. ');$('ans').disabled=true;waiting=true;$('go').textContent='Weiter';$('go').classList.remove('hide');$('go').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quiz').classList.contains('hide')){e.preventDefault();if(!e.repeat)check()}});
+(async()=>{try{const s=JSON.parse(localStorage.getItem('vq_sess'));if(s&&s.u){U=s.u;T=s.t;admin=!!s.ad;if(await loadData())return enter()}}catch(e){}U=null;T=null;show('login')})();
+</script></body></html>
