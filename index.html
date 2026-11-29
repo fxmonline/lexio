@@ -229,6 +229,113 @@ const day=()=>new Date().toLocaleDateString('sv'),sf=a=>a.map(x=>[Math.random(),
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 let U=null,T=null,D=null,admin=false,cs=null,sel={dir:'de',kind:'type'},Q=[],total=0,solved=0,tries=0,waiting=false,timer=0,PV=[],tab='man',sy,ei=-1;
 const parts=()=>{const o=[];for(let i=0;i*25<PAIRS.length;i++)o.push({id:'u1p'+(i+1),name:'Wörter '+(i*25+1)+'–'+Math.min(i*25+25,PAIRS.length),unit:'Unit 1',pairs:PAIRS.slice(i*25,i*25+25).map(p=>({...p})),used:0});return o};
+const VERBS=`arise|arose|arisen|entstehen
+be|was/were|been|sein|be - was - been~be - were - been
+beat|beat|beaten|schlagen, besiegen
+become|became|become|werden
+begin|began|begun|beginnen, anfangen
+bend|bent|bent|biegen
+bite|bit|bitten|beißen
+bleed|bled|bled|bluten
+blow|blew|blown|wehen, blasen
+break|broke|broken|brechen
+bring|brought|brought|bringen
+build|built|built|bauen
+burn|burnt|burnt|brennen|burn - burned - burned~burn - burnt - burned~burn - burned - burnt
+buy|bought|bought|kaufen
+catch|caught|caught|fangen
+choose|chose|chosen|wählen
+come|came|come|kommen
+cost|cost|cost|kosten
+cut|cut|cut|schneiden
+deal|dealt|dealt|handeln, umgehen mit
+dig|dug|dug|graben
+do|did|done|tun, machen
+draw|drew|drawn|zeichnen, ziehen
+dream|dreamt|dreamt|träumen|dream - dreamed - dreamed~dream - dreamt - dreamed~dream - dreamed - dreamt
+drink|drank|drunk|trinken
+drive|drove|driven|fahren
+eat|ate|eaten|essen
+fall|fell|fallen|fallen
+feed|fed|fed|füttern
+feel|felt|felt|fühlen
+fight|fought|fought|kämpfen
+find|found|found|finden
+fly|flew|flown|fliegen
+forbid|forbade|forbidden|verbieten
+forget|forgot|forgotten|vergessen
+forgive|forgave|forgiven|vergeben, verzeihen
+freeze|froze|frozen|frieren, einfrieren
+get|got|got|bekommen, werden|get - got - gotten
+give|gave|given|geben
+go|went|gone|gehen
+grow|grew|grown|wachsen
+hang|hung|hung|hängen
+have|had|had|haben
+hear|heard|heard|hören
+hide|hid|hidden|verstecken
+hit|hit|hit|schlagen, treffen
+hold|held|held|halten
+hurt|hurt|hurt|verletzen, wehtun
+keep|kept|kept|behalten
+know|knew|known|wissen, kennen
+lay|laid|laid|legen
+lead|led|led|führen
+learn|learnt|learnt|lernen|learn - learned - learned~learn - learnt - learned~learn - learned - learnt
+leave|left|left|verlassen, abfahren
+lend|lent|lent|leihen
+let|let|let|lassen
+lie|lay|lain|liegen
+light|lit|lit|anzünden|light - lighted - lighted
+lose|lost|lost|verlieren
+make|made|made|machen, herstellen
+mean|meant|meant|bedeuten, meinen
+meet|met|met|treffen
+pay|paid|paid|bezahlen
+put|put|put|legen, stellen
+read|read|read|lesen
+ride|rode|ridden|reiten, fahren
+ring|rang|rung|klingeln, anrufen
+rise|rose|risen|aufsteigen
+run|ran|run|rennen, laufen
+say|said|said|sagen
+see|saw|seen|sehen
+seek|sought|sought|suchen
+sell|sold|sold|verkaufen
+send|sent|sent|senden, schicken
+set|set|set|setzen, festlegen
+shake|shook|shaken|schütteln
+shine|shone|shone|scheinen
+shoot|shot|shot|schießen
+show|showed|shown|zeigen|show - showed - showed
+shut|shut|shut|schließen
+sing|sang|sung|singen
+sink|sank|sunk|sinken
+sit|sat|sat|sitzen
+sleep|slept|slept|schlafen
+slide|slid|slid|rutschen
+speak|spoke|spoken|sprechen
+spend|spent|spent|ausgeben, verbringen
+spread|spread|spread|verbreiten
+stand|stood|stood|stehen
+steal|stole|stolen|stehlen
+stick|stuck|stuck|kleben
+swim|swam|swum|schwimmen
+swing|swung|swung|schwingen
+take|took|taken|nehmen
+teach|taught|taught|unterrichten
+tear|tore|torn|reißen
+tell|told|told|erzählen, sagen
+think|thought|thought|denken
+throw|threw|thrown|werfen
+understand|understood|understood|verstehen
+wake|woke|woken|aufwachen
+wear|wore|worn|tragen (Kleidung)
+win|won|won|gewinnen
+write|wrote|written|schreiben`;
+function addVerbs(){const X='Unregelmäßige Verben';if(!D.units.includes(X))D.units.push(X);const all=VERBS.split('\n').map(l=>{const a=l.split('|');return{en:a[0]+' - '+a[1]+' - '+a[2],de:a[3],dx:'',ex:a[4]||''}});
+ const mk=(id,name,ps)=>{if(!D.sets.some(x=>x.id===id))D.sets.push({id,name,unit:X,pairs:ps.map(p=>({...p})),used:0})};
+ mk('iv','Komplett (alle '+all.length+')',all);for(let i=0;i*25<all.length;i++)mk('ivp'+(i+1),'Verben '+(i*25+1)+'–'+Math.min(i*25+25,all.length),all.slice(i*25,i*25+25))}
 const fresh=()=>({sets:[{id:'u1',name:'Komplett (alle '+PAIRS.length+')',unit:'Unit 1',pairs:PAIRS.map(p=>({...p})),used:0},...parts()],units:['Unit 1'],log:{},goal:20,ts:0,seed:4});
 const mkP=(en,de)=>({en,de,dx:'',ex:'',ok:0,bad:0,st:0,lw:false});
 /* Statistik */
@@ -246,7 +353,7 @@ async function push(){try{const t=tot(),r=await api({a:'save',u:U,t:T,d:JSON.str
 addEventListener('online',()=>{if(T&&D)push()});
 async function loadData(){let l=null;try{l=JSON.parse(localStorage.getItem(LK()))}catch(e){}
  if(T)try{const r=await api({a:'load',u:U,t:T});if(r.auth)return false;if(r.ok){admin=!!r.admin;if(r.d){const s=JSON.parse(r.d);if(!l||(s.ts||0)>=(l.ts||0))l=s}}}catch(e){}
- D=l&&l.sets?l:fresh();D.log=D.log||{};D.goal=D.goal||20;D.units=D.units||[];if((D.seed||0)<4){parts().forEach(p=>{const x=D.sets.find(y=>y.id===p.id);if(!x)D.sets.push(p);else{if(/^Unit 1/.test(x.name))x.name=p.name;x.unit=p.unit}});const u=D.sets.find(y=>y.id==='u1');if(u){if(/^Unit 1/.test(u.name))u.name='Komplett (alle '+PAIRS.length+')';u.unit='Unit 1'}if(!D.units.includes('Unit 1'))D.units.push('Unit 1');D.seed=4;persist()}return true}
+ D=l&&l.sets?l:fresh();D.log=D.log||{};D.goal=D.goal||20;D.units=D.units||[];if((D.seed||0)<4){parts().forEach(p=>{const x=D.sets.find(y=>y.id===p.id);if(!x)D.sets.push(p);else{if(/^Unit 1/.test(x.name))x.name=p.name;x.unit=p.unit}});const u=D.sets.find(y=>y.id==='u1');if(u){if(/^Unit 1/.test(u.name))u.name='Komplett (alle '+PAIRS.length+')';u.unit='Unit 1'}if(!D.units.includes('Unit 1'))D.units.push('Unit 1');D.seed=4;persist()}if(D.seed<5){addVerbs();D.seed=5;persist()}return true}
 const lerr=t=>{$('lerr').textContent=t};
 async function auth(a){const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return lerr('Bitte Benutzername und Passwort eingeben.');lerr('Einen Moment …');
  try{const r=await api({a,u,p});if(!r.ok)return lerr(r.e||'Fehler');U=u;T=r.t;admin=!!r.admin;localStorage.setItem('vq_sess',JSON.stringify({u,t:T,ad:admin}));await loadData();lerr('');enter()}
